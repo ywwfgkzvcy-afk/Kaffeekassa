@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kaffeekassa</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaffeekassa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f6f4f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-512.png">
+<style>
+:root{
+  --bg:#f5f4f0;--card:#ffffff;--text:#1d1f22;--muted:#6c7077;--line:#e2e0da;
+  --accent:#2f6f4f;--accent-text:#ffffff;--accent-soft:#e2efe7;
+  --warn:#b4452c;--warn-soft:#fbe8e2;--input:#fbfaf7;--focus:#e9b949;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151618;--card:#1f2124;--text:#eceded;--muted:#9a9ea6;--line:#32353a;
+  --accent:#5db487;--accent-text:#0e1a13;--accent-soft:#1d3127;
+  --warn:#e3795f;--warn-soft:#3a231e;--input:#191a1d;--focus:#d6a63a;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--input);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:0;border-color:transparent}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--focus)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
+button.danger{color:var(--warn)}
+button.small{padding:4px 9px;font-size:13px}
+.muted{color:var(--muted)}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:20px}h3{font-size:16px}
+
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.hbar{max-width:1100px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hbar .grow{flex:1}
+.chip{border-radius:999px;background:var(--accent-soft);border:0;color:var(--text);font-size:13px;padding:4px 12px}
+.titlesel{font-size:18px;font-weight:700;border:0;background:transparent;padding:4px 26px 4px 4px;margin-left:-4px;cursor:pointer;max-width:60vw;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 8px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.titlesel:hover{background-color:var(--accent-soft)}
+.badge{font-size:12.5px;border-radius:999px;padding:4px 10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.badge.ok{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
+.badge.multi{color:var(--accent-text);background:var(--accent);border-color:var(--accent);font-weight:600}
+.badge.bad{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+nav{max-width:1100px;margin:0 auto;padding:0 10px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 10px 9px;color:var(--muted)}
+nav button.on{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.banner{max-width:1100px;margin:12px auto 0;padding:10px 14px;border-radius:10px;background:var(--accent-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.warn{background:var(--warn-soft)}
+main .banner{margin:0 0 14px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.spacer{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;padding:7px 12px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--accent-text);font-weight:600}
+.hint{font-size:13px;color:var(--muted);margin-top:14px}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card)}
+
+/* Erfassen – Karten */
+.entry{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 200px);overflow:auto}
+.side-item{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;border-radius:8px;padding:7px 10px}
+.side-item:hover{background:var(--accent-soft)}
+.side-item.on{background:var(--accent);color:var(--accent-text);font-weight:600}
+.side-item.on .muted{color:inherit;opacity:.85}
+.side-item .nm{overflow:hidden;text-overflow:ellipsis}
+.ehead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ehead h2{font-size:28px}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:1fr auto 90px 90px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.rname{font-size:17px}
+.row .price{font-size:13px;text-align:right}
+.row .sub{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+input.cnt{font-size:20px;text-align:center;padding:6px 4px;width:100%;font-variant-numeric:tabular-nums}
+input.cnt.bad{outline:2px solid var(--warn)}
+input.cnt[readonly]{cursor:pointer;-webkit-user-select:none;user-select:none}
+input.cnt[readonly]:focus{background:var(--accent-soft);outline:3px solid var(--accent)}
+.efoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.total{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Tabelle */
+.tablewrap{overflow:auto;max-height:calc(100vh - 220px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%}
+.grid th,.grid td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}
+.grid thead th{position:sticky;top:0;background:var(--card);z-index:2;font-weight:600;padding:8px 6px}
+.grid thead th small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.grid tbody th,.grid thead th:first-child,.grid tfoot th{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;padding-left:12px}
+.grid thead th:first-child{z-index:3}
+.grid input.cnt{width:58px;font-size:16px;padding:4px}
+.grid tfoot td,.grid tfoot th{font-weight:600;background:var(--card);position:sticky;bottom:0}
+.grid tbody tr:hover th,.grid tbody tr:hover td{background:var(--accent-soft)}
+.num{text-align:right!important;font-variant-numeric:tabular-nums}
+
+/* Abrechnung */
+.settle td,.settle th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.settle th{font-size:13px;color:var(--muted);font-weight:500}
+.settle tr.paid td{color:var(--muted)}
+.settle tr.paid .amt{text-decoration:line-through}
+.settle tr.zero td{color:var(--muted);opacity:.6}
+.settle .amt{font-weight:600}
+.settle tfoot td{border-bottom:0;font-weight:600}
+.items{font-size:12.5px;color:var(--muted)}
+.opn{color:var(--warn);font-weight:600}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+pre.wa{white-space:pre-wrap;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:12px;font:13.5px/1.5 system-ui,sans-serif;max-height:420px;overflow:auto;margin:10px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;cursor:pointer}
+
+/* Listen */
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item.dragging{opacity:.4}
+.item.over{box-shadow:inset 0 3px 0 var(--accent)}
+.item.over-after{box-shadow:inset 0 -3px 0 var(--accent)}
+.handle{cursor:grab;color:var(--muted);padding:4px;user-select:none;font-size:18px;line-height:1}
+.item .name{flex:1 1 160px}
+.money{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.money input{width:78px;text-align:right;color:var(--text)}
+.pos{color:var(--muted);font-size:13px;min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.nextp{flex-basis:100%;font-size:12.5px;color:var(--accent);padding-left:52px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.addrow input{flex:1 1 140px}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted)}
+textarea{width:100%;min-height:90px;resize:vertical}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--muted)}
+.boxrow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.boxrow .name{flex:1}
+
+/* Übersicht */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi.hl{background:var(--accent-soft);border-color:transparent}
+.bar{display:grid;grid-template-columns:110px 1fr 50px;gap:10px;align-items:center;margin:6px 0}
+.bar .track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:6px}
+.simple td,.simple th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.simple th{font-size:13px;color:var(--muted);font-weight:500}
+
+/* Zifferntastatur (Handy) */
+#keypad{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:15;background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+  padding:8px 8px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;box-shadow:0 -6px 24px rgba(0,0,0,.14)}
+#keypad[hidden]{display:none}
+#keypad button{font-size:24px;padding:11px 0;border-radius:10px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#keypad button:active{background:var(--accent-soft)}
+#keypad .fn{font-size:17px;background:var(--input)}
+#keypad .go{grid-row:span 2;background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:700;font-size:19px}
+#keypad .go:active{filter:brightness(.9)}
+.kp-info{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:2px 4px 4px}
+.kp-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.kp-open main{padding-bottom:340px}
+
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+#modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:14px;padding:20px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mbox p{margin:10px 0 16px;color:var(--muted)}
+.mbox .btns{flex-direction:column}
+.mbox .btns button{text-align:left;white-space:normal}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:40;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+body.kp-open #toast{bottom:330px}
+#print{display:none}
+
+@media (max-width:760px){
+  .entry{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:4px}
+  .side-item{flex:0 0 auto}
+  .row{grid-template-columns:1fr 70px 70px}
+  .row .price{display:none}
+  .two{grid-template-columns:1fr}
+  .ehead h2{font-size:22px}
+  .settle .hide-m{display:none}
+  .seg{max-width:100%;overflow-x:auto}
+  .seg button{padding:7px 9px;font-size:14px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font:12pt/1.4 system-ui,sans-serif}
+  #print table{border-collapse:collapse;width:100%}
+  #print th,#print td{border:1px solid #444;padding:5px 7px;text-align:left}
+  #print .tally td{height:34px}
+  #print .r{text-align:right}
+  #print h1{font-size:18pt;margin:0 0 4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <select id="boxSel" class="titlesel" aria-label="Kassa wählen"></select>
+    <button class="chip" id="perChip" data-action="rename-period" title="Periode umbenennen"></button>
+    <span class="grow"></span>
+    <button class="badge" id="syncBadge" data-tab="einstellungen"></button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<div id="banner"></div>
+<main id="main"></main>
+<div id="keypad" hidden>
+  <div class="kp-info"><b id="kpLabel"></b><span class="muted" id="kpPos"></span></div>
+  <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="back" aria-label="Löschen">⌫</button>
+  <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="fn" data-k="prev">▲ Zurück</button>
+  <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="go" data-k="next">Weiter<br>⏎</button>
+  <button class="fn" data-k="clear">C</button><button data-k="0">0</button><button class="fn" data-k="+">+</button>
+</div>
+<div id="toast"></div>
+<div id="print"></div>
+<div id="modal" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+/* =====================================================================
+   FIREBASE-KONFIGURATION
+   Hier die firebaseConfig aus der Firebase-Konsole einfügen (siehe
+   ANLEITUNG-Firebase.md). Solange hier null steht, läuft die App nur
+   lokal – alternativ kann die Konfiguration auch unter
+   Einstellungen → Synchronisation eingefügt werden.
+   WICHTIG: Diese Datei nur mit einem Code-Editor bearbeiten (z. B.
+   direkt auf github.com oder mit VS Code) – NICHT mit TextEdit/Word!
+   ===================================================================== */
+const FIREBASE_CONFIG = null;
+/* Beispiel:
+const FIREBASE_CONFIG = {
+  apiKey: "AIza...",
+  authDomain: "meine-kassa.firebaseapp.com",
+  databaseURL: "https://meine-kassa-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "meine-kassa",
+  appId: "1:123:web:abc"
+};
+*/
+(function(){
+'use strict';
+const WS_KEY='kaffeekassa-ws',OLD_KEY='kaffeekassa-v1',ACTIVE_KEY='kk-active',CODE_KEY='kk-code',CFG_KEY='kk-fbconfig',SYNCED_KEY='kk-synced',DEV_KEY='kk-device',DEVID_KEY='kk-devid',KP_KEY='kk-keypad';
+const FB_VER='10.12.2';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const lsJSON=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}};
+const $=s=>document.querySelector(s);
+const main=$('#main');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((n||0)*100)/100;
+const fmt=n=>r2(n).toLocaleString('de-AT',{style:'currency',currency:'EUR'});
+const dec=n=>n==null?'':r2(n).toFixed(2).replace('.',',');
+const today=()=>new Date().toISOString().slice(0,10);
+const dateAT=iso=>iso?new Date(iso+'T12:00:00').toLocaleDateString('de-AT'):'';
+const MONTHS=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+function parseMoney(v){
+  v=String(v??'').trim().replace(/€/g,'').replace(/\s/g,'');
+  if(v==='')return null;
+  if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');
+  const n=Number(v);
+  return isFinite(n)?r2(n):NaN;
+}
+// "3" → 3, "2+1" → 3, "|||" → 3, "" → 0, sonst null
+function parseCount(v){
+  v=String(v??'').trim();
+  if(v==='')return 0;
+  if(/^[|\s]+$/.test(v))return (v.match(/\|/g)||[]).length;
+  if(/^\d+(\s*\+\s*\d+)*\+?$/.test(v))return v.split('+').filter(x=>x.trim()).reduce((a,b)=>a+parseInt(b,10),0);
+  return null;
+}
+
+/* ---------- Zustand ---------- */
+function defaults(){
+  const p=(name,price)=>({id:uid(),name,price,cost:null,active:true});
+  return {version:1,title:'Kaffeekassa',
+    products:[p('Wasser',0.5),p('Cola',1),p('Monster',2),p('Soletti',1),p('Chips',1.5)],
+    people:[],periods:[],cashbook:[],
+    settings:{entryMode:'person',tableDir:'right',periodType:'month',payNote:'',thanks:'Danke! 🙏',showDetails:false,includeOld:true,startBalance:0,lastBackup:null}};
+}
+// Firebase speichert Arrays manchmal als Objekte und lässt leere Werte weg → hier normalisieren
+const toArr=x=>Array.isArray(x)?x.filter(v=>v!=null):(x&&typeof x==='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]).filter(v=>v!=null):[]);
+function migrateBox(s){
+  const d=defaults();
+  s=Object.assign({},d,s||{});
+  s.settings=Object.assign({},d.settings,s.settings||{});
+  if(!s.products||!(Array.isArray(s.products)||typeof s.products==='object'))s.products=d.products;
+  ['products','people','periods','cashbook'].forEach(k=>{s[k]=toArr(s[k])});
+  s.products.forEach(p=>{if(p.cost===undefined)p.cost=null;if(p.active===undefined)p.active=true;if(!p.price)p.price=0});
+  s.people.forEach(p=>{if(p.active===undefined)p.active=true});
+  s.periods.forEach(p=>{p.entries=p.entries||{};p.paid=p.paid||{};p.closed=!!p.closed});
+  return s;
+}
+function migrateWs(w){
+  w=w||{};const boxes={};
+  Object.entries(w.boxes||{}).forEach(([id,b])=>{if(b)boxes[id]=migrateBox(b)});
+  let order=toArr(w.order).filter(id=>boxes[id]);
+  Object.keys(boxes).forEach(id=>{if(!order.includes(id))order.push(id)});
+  if(!order.length){const id=uid();boxes[id]=migrateBox(null);order=[id]}
+  return {v:2,boxes,order};
+}
+function loadWs(){
+  const w=lsJSON(WS_KEY);if(w&&w.boxes)return migrateWs(w);
+  const old=lsJSON(OLD_KEY);
+  if(old&&old.products){const id=uid();return migrateWs({boxes:{[id]:old},order:[id]})}
+  return migrateWs(null);
+}
+let ws=loadWs();
+let activeId=lsGet(ACTIVE_KEY);if(!ws.boxes[activeId])activeId=ws.order[0];
+let state=ws.boxes[activeId];
+let saveWarned=false;
+function save(){
+  if(!lsSet(WS_KEY,JSON.stringify(ws))&&!saveWarned){saveWarned=true;toast('⚠️ Speichern im Browser nicht möglich – bitte regelmäßig ein Backup speichern!')}
+  schedulePush();
+}
+function switchBox(id){
+  if(!ws.boxes[id])return;
+  activeId=id;state=ws.boxes[id];lsSet(ACTIVE_KEY,id);
+  undoStack.length=0;ui.settleId=null;ui.editPerId=null;ui.personIdx=0;ui.productIdx=0;
+  if(!activePeople().length)ui.tab='personen';else if(ui.tab==='personen'||ui.tab==='produkte')ui.tab='erfassen';
+  if(ui.tab==='erfassen')ui.focus='first';
+  render();setPresence();
+  toast(`Gewechselt zu „${state.title}“`);
+}
+async function createBox(){
+  const name=prompt('Name der neuen Kassa (z. B. „Kaffeekassa Technik“):','');
+  if(!name||!name.trim()){render();return}
+  const copy=await choose('Produkte übernehmen?',`Sollen die Produkte und Preise von „${state.title}“ übernommen werden?`,[{label:`Ja, Produkte von „${state.title}“ übernehmen`,value:'copy',primary:true},{label:'Nein, mit Beispiel-Produkten starten',value:'new'}]);
+  if(!copy){render();return}
+  const b=migrateBox({title:name.trim()});
+  if(copy==='copy')b.products=state.products.filter(q=>q.active).map(q=>({id:uid(),name:q.name,price:q.price,cost:q.cost,active:true}));
+  b.settings.payNote=state.settings.payNote;b.settings.periodType=state.settings.periodType;
+  const id=uid();ws.boxes[id]=b;ws.order.push(id);
+  activeId=id;state=b;lsSet(ACTIVE_KEY,id);
+  cur();save();
+  undoStack.length=0;ui.tab='personen';ui.settleId=null;ui.editPerId=null;
+  render();setPresence();toast(`Kassa „${b.title}“ angelegt – jetzt Personen eintragen.`);
+}
+function suggestLabel(d){
+  return state.settings.periodType==='quarter'?`Q${Math.floor(d.getMonth()/3)+1} ${d.getFullYear()}`:`${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function newPeriod(label){
+  const p={id:uid(),label:label||suggestLabel(new Date()),start:today(),closed:false,entries:{},paid:{}};
+  state.periods.push(p);return p;
+}
+function cur(){let p=state.periods.find(x=>!x.closed);if(!p){p=newPeriod();save()}return p}
+const getPer=id=>state.periods.find(p=>p.id===id);
+const prod=id=>state.products.find(p=>p.id===id);
+const person=id=>state.people.find(p=>p.id===id);
+const activeProducts=()=>state.products.filter(p=>p.active);
+const activePeople=()=>state.people.filter(p=>p.active);
+
+let ui={tab:'erfassen',personIdx:0,productIdx:0,settleId:null,editPerId:null,focus:null};
+const undoStack=[];
+function workPer(){return (ui.editPerId&&getPer(ui.editPerId))||cur()}
+
+const getCount=(per,pid,qid)=>(per.entries[pid]&&per.entries[pid][qid])||0;
+function setCount(per,pid,qid,n,record=true){
+  const old=getCount(per,pid,qid);
+  if(old===n)return;
+  if(record){undoStack.push({perId:per.id,pid,qid,old});if(undoStack.length>200)undoStack.shift()}
+  if(n){(per.entries[pid]=per.entries[pid]||{})[qid]=n}
+  else if(per.entries[pid]){delete per.entries[pid][qid];if(!Object.keys(per.entries[pid]).length)delete per.entries[pid]}
+  save();
+}
+// Abgeschlossene Perioden rechnen IMMER mit den beim Abschluss eingefrorenen Preisen.
+// Die laufende Periode nutzt die aktuellen Produktpreise (Änderungen „ab nächster Periode“ liegen in product.next).
+function priceOf(per,qid){
+  if(per.closed&&per.prices)return per.prices[qid]!=null?per.prices[qid]:0;
+  const q=prod(qid);return q?q.price||0:0;
+}
+function costOf(per,qid){
+  if(per.closed&&per.prices)return per.costs&&per.costs[qid]!=null?per.costs[qid]:null;
+  const q=prod(qid);return q&&q.cost!=null?q.cost:null;
+}
+function personTotal(per,pid){const e=per.entries[pid]||{};let s=0;for(const q in e)s+=e[q]*priceOf(per,q);return r2(s)}
+function productCount(per,qid){let n=0;for(const p in per.entries)n+=per.entries[p][qid]||0;return n}
+function periodTotal(per){let s=0;for(const p in per.entries)s+=personTotal(per,p);return r2(s)}
+function itemsText(per,pid){
+  const e=per.entries[pid]||{};
+  return state.products.filter(q=>e[q.id]).map(q=>`${e[q.id]}× ${q.name}`).join(', ');
+}
+// offene Beträge aus früheren Perioden
+function carry(pid,per){
+  const idx=state.periods.indexOf(per);let sum=0;const labels=[];
+  state.periods.slice(0,idx).forEach(p=>{if(!p.paid[pid]){const t=personTotal(p,pid);if(t>0){sum+=t;labels.push(p.label)}}});
+  return {sum:r2(sum),labels};
+}
+function hasEntries(){return state.periods.some(p=>Object.keys(p.entries).length)}
+
+/* ---------- UI-Helfer ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+async function copyText(s){
+  try{await navigator.clipboard.writeText(s);return true}catch(e){
+    const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok;
+  }
+}
+function download(name,content,type){
+  const b=new Blob([content],{type});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+const safeName=s=>String(s).replace(/[^\wäöüÄÖÜß-]+/g,'-').replace(/^-|-$/g,'');
+
+/* ---------- Zifferntastatur (Handy) ---------- */
+const isTouch=()=>window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+function useKeypad(){const v=lsGet(KP_KEY)||'auto';return v==='on'||(v==='auto'&&isTouch())}
+let kpFresh=true;
+function kpShow(t){
+  const kp=$('#keypad');kp.hidden=false;document.body.classList.add('kp-open');kpFresh=true;
+  const p=person(t.dataset.p),q=prod(t.dataset.q);
+  $('#kpLabel').textContent=`${p?p.name:''} · ${q?q.name:''}`;
+  const all=[...main.querySelectorAll('input.cnt')];$('#kpPos').textContent=`Feld ${all.indexOf(t)+1}/${all.length}`;
+  requestAnimationFrame(()=>{
+    const r=t.getBoundingClientRect(),kh=kp.offsetHeight,top=$('header').offsetHeight,vis=innerHeight-kh;
+    if(r.bottom>vis-12||r.top<top+8)window.scrollBy({top:r.top+r.height/2-(top+vis)/2,behavior:'auto'});
+  });
+}
+function kpHide(){$('#keypad').hidden=true;document.body.classList.remove('kp-open')}
+function kpPress(k){
+  const t=document.activeElement;
+  if(!t||!t.matches||!t.matches('input.cnt'))return;
+  if(k==='next'||k==='prev'){if(commit(t))move(t,k==='next'?1:-1);return}
+  if(/^\d$/.test(k)){t.value=kpFresh?k:(t.value+k).slice(0,12)}
+  else if(k==='+'){t.value=(kpFresh?(t.value||'0'):t.value)+'+'}
+  else if(k==='back'){t.value=kpFresh?'':t.value.slice(0,-1)}
+  else if(k==='clear'){t.value=''}
+  kpFresh=false;t.classList.remove('bad');
+  if(navigator.vibrate)try{navigator.vibrate(6)}catch(e){}
+}
+
+const TABS=[['erfassen','✏️ Erfassen'],['abrechnung','💶 Abrechnung'],['produkte','🥤 Produkte'],['personen','👥 Personen'],['uebersicht','📊 Übersicht'],['einstellungen','⚙️ Einstellungen']];
+
+let rendering=false;
+function render(){
+  document.title=state.title;
+  const opts=ws.order.map(id=>`<option value="${id}" ${id===activeId?'selected':''}>${esc(ws.boxes[id].title)}</option>`).join('')+'<option value="__new">＋ Neue Kassa anlegen…</option>';
+  const bs=$('#boxSel');if(bs.dataset.h!==opts){bs.innerHTML=opts;bs.dataset.h=opts}bs.value=activeId;
+  renderBadge();
+  $('#perChip').textContent='Aktuell: '+cur().label+' ✎';
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${ui.tab===k?'on':''}">${l}</button>`).join('');
+  renderBanner();
+  const f={erfassen:renderEntry,abrechnung:renderSettle,produkte:renderProducts,personen:renderPeople,uebersicht:renderStats,einstellungen:renderSettings}[ui.tab];
+  rendering=true;kpHide();
+  main.innerHTML=f();
+  rendering=false;
+  if(ui.tab==='erfassen')updateSums(workPer());
+  if(ui.focus){
+    const f=ui.focus;ui.focus=null;
+    let el=null;
+    if(f==='first')el=main.querySelector('input.cnt');
+    else if(f==='last'){const all=main.querySelectorAll('input.cnt');el=all[all.length-1]}
+    else el=main.querySelector(f);
+    if(el){el.focus({preventScroll:useKeypad()});if(el.select&&!el.readOnly)el.select();if(el.readOnly&&el.matches('input.cnt'))kpShow(el)}
+  }
+}
+function renderBanner(){
+  const lb=state.settings.lastBackup;
+  const days=lb?Math.floor((Date.now()-new Date(lb).getTime())/864e5):null;
+  if(sync.status==='off'&&hasEntries()&&(days===null||days>=14)){
+    $('#banner').innerHTML=`<div class="banner warn" style="margin-left:16px;margin-right:16px">💾 ${days===null?'Noch kein Backup gespeichert.':`Letztes Backup vor ${days} Tagen.`} Die Daten liegen nur in diesem Browser. <button class="small" data-action="backup">Jetzt Backup speichern</button></div>`;
+  }else $('#banner').innerHTML='';
+}
+
+/* ---------- Erfassen ---------- */
+function cntInput(per,pid,qid,extra,ph){
+  const c=getCount(per,pid,qid),v=c||'';
+  const kp=useKeypad()?' readonly inputmode="none"':' inputmode="numeric" enterkeyhint="next"';
+  return `<input class="cnt" data-p="${pid}" data-q="${qid}" ${extra||''} value="${v}" data-orig="${v}" placeholder="${ph}"${kp} autocomplete="off" autocorrect="off" spellcheck="false">`;
+}
+function renderEntry(){
+  const per=workPer(),P=activePeople(),Q=activeProducts(),m=state.settings.entryMode;
+  let h='';
+  if(ui.editPerId)h+=`<div class="banner warn">Du bearbeitest die abgeschlossene Periode <b>${esc(per.label)}</b>. <button class="small" data-action="stop-edit">Zurück zur aktuellen Periode</button></div>`;
+  if(!P.length||!Q.length){
+    const what=!P.length?'personen':'produkte';
+    return h+`<div class="card"><h2>Los geht's 👋</h2><p>${!P.length?'Lege zuerst die Personen an – am besten in derselben Reihenfolge wie auf der Papierliste.':'Lege zuerst Produkte an.'}</p><button class="primary" data-tab="${what}">${!P.length?'Personen anlegen':'Produkte anlegen'}</button></div>`;
+  }
+  const seg=(k,l)=>`<button data-action="mode" data-v="${k}" class="${m===k?'on':''}">${l}</button>`;
+  h+=`<div class="toolbar"><div class="seg">${seg('person','Person für Person')}${seg('product','Produkt für Produkt')}${seg('table','Tabelle')}</div>`;
+  if(m==='table'){const d=state.settings.tableDir;h+=`<div class="seg" title="Wohin springt Enter?"><button data-action="tabledir" data-v="right" class="${d==='right'?'on':''}">Enter →</button><button data-action="tabledir" data-v="down" class="${d==='down'?'on':''}">Enter ↓</button></div>`}
+  h+=`<div class="spacer"></div><span class="muted">${esc(per.label)} · Summe <b data-sum="period"></b></span><button data-action="undo" ${undoStack.length?'':'disabled'}>↶ Rückgängig</button></div>`;
+  h+=m==='table'?entryTable(per,P,Q):entryCards(per,P,Q,m);
+  h+=useKeypad()
+    ?`<p class="hint">Feld antippen und Zahl tippen · <b>Weiter</b> springt zum nächsten Feld · „+“ zum Addieren (3+2 = 5)</p>`
+    :`<p class="hint"><kbd>Enter</kbd> nächstes Feld · <kbd>Shift</kbd>+<kbd>Enter</kbd> zurück · leeres Feld = 0 · „3+2“ wird zu 5 · „||||“ wird zu 4 · <kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig</p>`;
+  return h;
+}
+function entryCards(per,P,Q,m){
+  const isP=m==='person',outer=isP?P:Q,inner=isP?Q:P,key=isP?'personIdx':'productIdx';
+  ui[key]=Math.min(Math.max(0,ui[key]),outer.length-1);
+  const idx=ui[key],o=outer[idx];
+  const side=outer.map((x,i)=>`<button class="side-item ${i===idx?'on':''}" data-action="pick" data-i="${i}"><span class="nm">${esc(x.name)}</span><span class="muted" data-sum="${isP?'person:'+x.id:'prodcount:'+x.id}"></span></button>`).join('');
+  const rows=inner.map(y=>{
+    const pid=isP?o.id:y.id,qid=isP?y.id:o.id;
+    return `<label class="row"><span class="rname">${esc(y.name)}</span><span class="muted price">${isP?fmt(priceOf(per,qid)):''}</span>${cntInput(per,pid,qid,'','0')}<span class="sub" data-sum="line:${pid}:${qid}"></span></label>`;
+  }).join('');
+  const last=idx===outer.length-1;
+  return `<div class="entry"><div class="side card" style="padding:8px">${side}</div>
+  <div class="card"><div class="ehead"><h2>${esc(o.name)}</h2><span class="muted">${isP?'Person':'Produkt'} ${idx+1} von ${outer.length}${isP?'':' · '+fmt(priceOf(per,o.id))}</span></div>
+  <div class="rows">${rows}</div>
+  <div class="efoot"><div class="btns"><button data-action="prev" ${idx?'':'disabled'}>◀ ${idx?esc(outer[idx-1].name):''}</button>${last?`<button class="primary" id="finishBtn" data-tab="abrechnung">Fertig → Abrechnung</button>`:`<button data-action="next">${esc(outer[idx+1].name)} ▶</button>`}</div>
+  <div class="total">${isP?`<span data-sum="person:${o.id}"></span>`:`<span data-sum="prodcount:${o.id}"></span> · <span data-sum="prodrev:${o.id}"></span>`}</div></div></div></div>`;
+}
+function entryTable(per,P,Q){
+  let h=`<div class="tablewrap"><table class="grid"><thead><tr><th>Name</th>${Q.map(q=>`<th>${esc(q.name)}<small>${fmt(priceOf(per,q.id))}</small></th>`).join('')}<th class="num">Summe</th></tr></thead><tbody>`;
+  P.forEach((p,r)=>{
+    h+=`<tr><th>${esc(p.name)}</th>${Q.map((q,c)=>`<td>${cntInput(per,p.id,q.id,`data-r="${r}" data-c="${c}"`,'·')}</td>`).join('')}<td class="num" data-sum="person:${p.id}"></td></tr>`;
+  });
+  h+=`</tbody><tfoot><tr><th>Gesamt</th>${Q.map(q=>`<td data-sum="prodcount:${q.id}"></td>`).join('')}<td class="num" data-sum="period"></td></tr></tfoot></table></div>`;
+  return h;
+}
+function updateSums(per){
+  main.querySelectorAll('[data-sum]').forEach(el=>{
+    const [k,a,b]=el.dataset.sum.split(':');let t='';
+    if(k==='person'){const v=personTotal(per,a);t=v?fmt(v):'–'}
+    else if(k==='prodcount'){const n=productCount(per,a);t=n?n+'×':'–'}
+    else if(k==='prodrev')t=fmt(productCount(per,a)*priceOf(per,a));
+    else if(k==='line'){const c=getCount(per,a,b);t=c?fmt(c*priceOf(per,b)):''}
+    else if(k==='period')t=fmt(periodTotal(per));
+    el.textContent=t;
+  });
+  const u=main.querySelector('[data-action=undo]');if(u)u.disabled=!undoStack.length;
+}
+function commit(t){
+  const n=parseCount(t.value);
+  if(n===null){t.classList.add('bad');toast('Bitte eine Zahl eingeben (z. B. 3 oder 2+1)');if(!t.readOnly)t.select();return false}
+  t.classList.remove('bad');
+  setCount(workPer(),t.dataset.p,t.dataset.q,n);
+  t.value=n||'';t.dataset.orig=t.value;
+  updateSums(workPer());
+  return true;
+}
+function finished(){
+  toast('✅ Alles erfasst! Weiter geht es zur Abrechnung.');
+  const b=$('#finishBtn');
+  if(b)b.focus();else if(document.activeElement)document.activeElement.blur();
+  kpHide();
+}
+function move(t,d){
+  const m=state.settings.entryMode;
+  if(m==='table'){
+    const P=activePeople().length,Q=activeProducts().length;let r=+t.dataset.r,c=+t.dataset.c;
+    if(state.settings.tableDir==='right'){let i=r*Q+c+d;if(i<0)return;if(i>=P*Q)return finishedTable();r=Math.floor(i/Q);c=i%Q}
+    else{let i=c*P+r+d;if(i<0)return;if(i>=P*Q)return finishedTable();c=Math.floor(i/P);r=i%P}
+    return focusCell(r,c);
+  }
+  const inputs=[...main.querySelectorAll('input.cnt')];const i=inputs.indexOf(t)+d;
+  if(i>=0&&i<inputs.length){inputs[i].focus();if(inputs[i].readOnly)kpShow(inputs[i]);return}
+  const key=m==='person'?'personIdx':'productIdx',n=(m==='person'?activePeople():activeProducts()).length;
+  if(d>0){if(ui[key]<n-1){ui[key]++;ui.focus='first';render();if(useKeypad())window.scrollTo(0,0)}else finished()}
+  else if(ui[key]>0){ui[key]--;ui.focus='last';render()}
+}
+function finishedTable(){toast('✅ Ende der Tabelle erreicht.');if(document.activeElement)document.activeElement.blur();kpHide()}
+function focusCell(r,c){const el=main.querySelector(`input.cnt[data-r="${r}"][data-c="${c}"]`);if(el){el.focus();if(el.readOnly)kpShow(el)}}
+function gridMove(t,key){
+  const P=activePeople().length,Q=activeProducts().length;let r=+t.dataset.r,c=+t.dataset.c;
+  if(key==='ArrowUp')r=Math.max(0,r-1);if(key==='ArrowDown')r=Math.min(P-1,r+1);
+  if(key==='ArrowLeft')c=Math.max(0,c-1);if(key==='ArrowRight')c=Math.min(Q-1,c+1);
+  focusCell(r,c);
+}
+function undo(){
+  const u=undoStack.pop();if(!u)return;
+  const per=getPer(u.perId);if(!per)return;
+  setCount(per,u.pid,u.qid,u.old,false);
+  const p=person(u.pid),q=prod(u.qid);
+  if(ui.tab==='erfassen'){
+    const iP=activePeople().findIndex(x=>x.id===u.pid),iQ=activeProducts().findIndex(x=>x.id===u.qid);
+    if(state.settings.entryMode==='person'&&iP>=0)ui.personIdx=iP;
+    if(state.settings.entryMode==='product'&&iQ>=0)ui.productIdx=iQ;
+    ui.focus=`input.cnt[data-p="${u.pid}"][data-q="${u.qid}"]`;
+  }
+  render();
+  toast(`↶ Rückgängig: ${p?p.name:'?'} – ${q?q.name:'?'} = ${u.old}`);
+}
+
+/* ---------- Abrechnung ---------- */
+function peopleFor(per){
+  return state.people.filter(p=>p.active||per.entries[p.id]||carry(p.id,per).sum>0);
+}
+function settleRows(per){
+  const inc=state.settings.includeOld;
+  return peopleFor(per).map(p=>{
+    const amt=personTotal(per,p.id),c=inc?carry(p.id,per):{sum:0,labels:[]};
+    return {p,amt,old:c.sum,oldLabels:c.labels,total:r2(amt+c.sum),paid:!!per.paid[p.id],items:itemsText(per,p.id)};
+  });
+}
+function waText(per){
+  const s=state.settings,rows=settleRows(per).filter(r=>r.total>0);
+  let t=`*☕ ${state.title} – ${per.label}*\n\n`;
+  if(!rows.length)t+='Diesmal hat niemand etwas konsumiert.\n';
+  rows.forEach(r=>{
+    t+=`${r.paid?'✅ ':''}${r.p.name}: *${fmt(r.total)}*`;
+    if(r.old>0)t+=` (inkl. ${fmt(r.old)} offen aus ${r.oldLabels.join(', ')})`;
+    if(r.paid)t+=' – bezahlt';
+    t+='\n';
+    if(s.showDetails&&r.items)t+=`    _${r.items}_\n`;
+  });
+  const sum=r2(rows.reduce((a,r)=>a+r.total,0));
+  t+=`\n━━━━━━━━━━\nGesamt: *${fmt(sum)}*\n`;
+  if(s.payNote.trim())t+=`\n💶 ${s.payNote.trim()}\n`;
+  if(s.thanks.trim())t+=`\n${s.thanks.trim()}`;
+  return t.trim();
+}
+function renderSettle(){
+  let per=(ui.settleId&&getPer(ui.settleId))||cur();
+  const rows=settleRows(per),s=state.settings;
+  const sum=r2(rows.reduce((a,r)=>a+r.total,0)),paid=r2(rows.filter(r=>r.paid).reduce((a,r)=>a+r.total,0));
+  const opts=state.periods.slice().reverse().map(p=>`<option value="${p.id}" ${p.id===per.id?'selected':''}>${esc(p.label)}${p.closed?' (abgeschlossen)':' (aktuell)'}</option>`).join('');
+  let h=`<div class="toolbar"><select id="perSel" aria-label="Periode">${opts}</select>
+    ${per.closed?`<button data-action="edit-period" data-id="${per.id}">✏️ Korrigieren</button>`:''}
+    <div class="spacer"></div>
+    ${!per.closed?`<button class="primary" data-action="close-period">Periode abschließen &amp; neue starten</button>`:''}</div>`;
+  h+=`<div class="two"><div class="card" style="padding:6px 6px 10px;overflow-x:auto"><table class="settle"><thead><tr><th title="bezahlt">✓</th><th>Name</th><th class="num">Konsum</th>${s.includeOld?'<th class="num hide-m">Früher offen</th>':''}<th class="num">Zu zahlen</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    h+=`<tr class="${r.paid?'paid':''} ${r.total?'':'zero'}"><td><input type="checkbox" data-paid="${r.p.id}" ${r.paid?'checked':''} ${r.total?'':'disabled'} aria-label="${esc(r.p.name)} bezahlt"></td>
+    <td>${esc(r.p.name)}${r.items?`<div class="items">${esc(r.items)}</div>`:''}</td>
+    <td class="num">${r.amt?fmt(r.amt):'–'}</td>
+    ${s.includeOld?`<td class="num hide-m">${r.old?`<span class="opn" title="${esc(r.oldLabels.join(', '))}">${fmt(r.old)}</span>`:''}</td>`:''}
+    <td class="num amt">${r.total?fmt(r.total):'–'}</td></tr>`;
+  });
+  if(!rows.length)h+=`<tr><td colspan="5" class="muted">Noch keine Personen angelegt.</td></tr>`;
+  h+=`</tbody><tfoot><tr><td></td><td>Gesamt</td><td></td>${s.includeOld?'<td class="hide-m"></td>':''}<td class="num">${fmt(sum)}</td></tr>
+    <tr><td></td><td class="muted" style="font-weight:400">bezahlt / offen</td><td></td>${s.includeOld?'<td class="hide-m"></td>':''}<td class="num" style="font-weight:400"><span class="muted">${fmt(paid)}</span> / <span class="opn">${fmt(sum-paid)}</span></td></tr></tfoot></table></div>
+  <div class="card"><h3>Verschicken</h3>
+    <label class="check"><input type="checkbox" data-setting="showDetails" ${s.showDetails?'checked':''}> Produkte je Person anzeigen</label>
+    <label class="check"><input type="checkbox" data-setting="includeOld" ${s.includeOld?'checked':''}> Offene Beträge früherer Perioden dazurechnen</label>
+    <pre class="wa" id="waPreview">${esc(waText(per))}</pre>
+    <div class="btns"><button class="primary" data-action="copy-wa">📋 Für WhatsApp kopieren</button><button data-action="open-wa">WhatsApp öffnen</button>${navigator.share?'<button data-action="share">Teilen…</button>':''}</div>
+    <div class="btns" style="margin-top:8px"><button data-action="print-settle">🖨 Drucken / PDF</button><button data-action="csv">CSV (Excel)</button><button data-action="print-tally">Neue Strichliste drucken</button></div>
+    ${s.payNote.trim()?'':`<p class="hint">Tipp: Unter <a href="#" data-tab="einstellungen">Einstellungen</a> kannst du einen Zahlungshinweis (z. B. IBAN oder „bar in die Kassa“) hinterlegen – der wird automatisch angehängt.</p>`}
+  </div></div>`;
+  return h;
+}
+function closePeriod(){
+  const per=cur();
+  const d=new Date(per.start+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+(state.settings.periodType==='quarter'?3:1));
+  let next=suggestLabel(d);
+  if(next===per.label)next=suggestLabel(new Date());
+  const label=prompt(`„${per.label}“ abschließen?\nDie Preise werden für diese Abrechnung eingefroren und eine neue Periode beginnt.\n\nName der neuen Periode:`,next);
+  if(label===null)return;
+  per.prices={};per.costs={};
+  state.products.forEach(q=>{per.prices[q.id]=q.price||0;if(q.cost!=null)per.costs[q.id]=q.cost});
+  per.closed=true;per.closedAt=today();
+  // vorgemerkte Preisänderungen gelten ab jetzt
+  const changed=[];
+  state.products.forEach(q=>{if(q.next){if(q.next.price!=null)q.price=q.next.price;if(q.next.cost!=null)q.cost=q.next.cost;delete q.next;changed.push(q.name)}});
+  if(changed.length)setTimeout(()=>toast(`Neue Preise gelten jetzt für: ${changed.join(', ')}`),2800);
+  newPeriod(label.trim()||next);
+  undoStack.length=0;
+  ui.settleId=per.id;save();render();
+  toast(`„${per.label}“ abgeschlossen – neue Periode „${cur().label}“ gestartet.`);
+}
+function csvFor(per){
+  const rows=settleRows(per),Q=state.products.filter(q=>q.active||productCount(per,q.id));
+  const c=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const n=v=>r2(v).toFixed(2).replace('.',',');
+  let out=['Name',...Q.map(q=>q.name),'Konsum €','Früher offen €','Zu zahlen €','Bezahlt'].map(c).join(';')+'\n';
+  rows.forEach(r=>{out+=[r.p.name,...Q.map(q=>getCount(per,r.p.id,q.id)||''),n(r.amt),n(r.old),n(r.total),r.paid?'ja':''].map(c).join(';')+'\n'});
+  out+=['Preis €',...Q.map(q=>n(priceOf(per,q.id)))].map(c).join(';')+'\n';
+  return '﻿'+out;
+}
+function printHTML(html,landscape){
+  $('#print').innerHTML=html;
+  let st=null;
+  if(landscape){st=document.createElement('style');st.textContent='@page{size:A4 landscape;margin:12mm}';document.head.appendChild(st)}
+  setTimeout(()=>{window.print();if(st)setTimeout(()=>st.remove(),500)},50);
+}
+function printSettle(per){
+  const rows=settleRows(per).filter(r=>r.total>0||r.p.active);
+  let h=`<h1>${esc(state.title)} – ${esc(per.label)}</h1><p>Stand ${dateAT(today())}</p><table><tr><th>Name</th><th>Konsum</th><th class="r">Betrag</th><th class="r">Früher offen</th><th class="r">Zu zahlen</th><th>Bezahlt</th></tr>`;
+  rows.forEach(r=>{h+=`<tr><td>${esc(r.p.name)}</td><td>${esc(r.items)}</td><td class="r">${fmt(r.amt)}</td><td class="r">${r.old?fmt(r.old):''}</td><td class="r"><b>${fmt(r.total)}</b></td><td>${r.paid?'✔':''}</td></tr>`});
+  h+=`<tr><td colspan="4"><b>Gesamt</b></td><td class="r"><b>${fmt(rows.reduce((a,r)=>a+r.total,0))}</b></td><td></td></tr></table>`;
+  if(state.settings.payNote.trim())h+=`<p>${esc(state.settings.payNote)}</p>`;
+  printHTML(h,false);
+}
+function printTally(){
+  const P=activePeople(),Q=activeProducts();
+  let h=`<h1>${esc(state.title)} – Strichliste ${esc(cur().label)}</h1><table class="tally"><tr><th style="width:16%">Name</th>${Q.map(q=>`<th>${esc(q.name)}<br><small>${fmt(q.price)}</small></th>`).join('')}</tr>`;
+  P.forEach(p=>{h+=`<tr><td>${esc(p.name)}</td>${Q.map(()=>'<td></td>').join('')}</tr>`});
+  for(let i=0;i<3;i++)h+=`<tr><td></td>${Q.map(()=>'<td></td>').join('')}</tr>`;
+  h+='</table>';
+  printHTML(h,true);
+}
+
+/* ---------- Produkte & Personen ---------- */
+function moveBtns(kind,id,i,n){
+  return `<button class="small" data-action="move" data-kind="${kind}" data-id="${id}" data-dir="-1" ${i?'':'disabled'} title="nach oben">↑</button><button class="small" data-action="move" data-kind="${kind}" data-id="${id}" data-dir="1" ${i<n-1?'':'disabled'} title="nach unten">↓</button>`;
+}
+function margin(q){
+  if(q.cost==null||!q.price)return '';
+  const g=q.price-q.cost;return `Gewinn ${fmt(g)} (${Math.round(g/q.price*100)} %)`;
+}
+function isUsed(kind,id){
+  return state.periods.some(p=>kind==='person'?!!p.entries[id]:Object.values(p.entries).some(e=>e[id]));
+}
+function archivedBlock(kind,list){
+  if(!list.length)return '';
+  return `<details><summary>Archiviert (${list.length})</summary><div class="list">${list.map(x=>`<div class="item"><span class="name muted">${esc(x.name)}</span><button class="small" data-action="restore" data-kind="${kind}" data-id="${x.id}">Wiederherstellen</button>${isUsed(kind,x.id)?'':`<button class="small danger" data-action="delete" data-kind="${kind}" data-id="${x.id}">Endgültig löschen</button>`}</div>`).join('')}</div></details>`;
+}
+function renderProducts(){
+  const Q=activeProducts();
+  let h=`<div class="card"><h2>Produkte</h2><p class="muted">Reihenfolge = Reihenfolge beim Erfassen (am besten wie auf der Papierliste). Zum Sortieren am ⋮⋮ ziehen oder ↑ ↓ benutzen. Einkaufspreis (EK) ist optional und dient nur der Gewinn-Übersicht.</p><div class="list" data-list="product">`;
+  Q.forEach((q,i)=>{
+    h+=`<div class="item" data-drag="${i}" data-id="${q.id}"><span class="handle" title="Ziehen zum Sortieren">⋮⋮</span><span class="pos">${i+1}.</span>
+      <input class="name" data-field="product:${q.id}:name" value="${esc(q.name)}" aria-label="Name">
+      <label class="money">VK <input data-field="product:${q.id}:price" value="${dec(q.price)}" inputmode="decimal"> €</label>
+      <label class="money">EK <input data-field="product:${q.id}:cost" value="${dec(q.cost)}" placeholder="optional" inputmode="decimal"> €</label>
+      <span class="muted" style="font-size:12.5px;min-width:140px" data-margin="${q.id}">${margin(q)}</span>
+      ${moveBtns('product',q.id,i,Q.length)}<button class="small danger" data-action="archive" data-kind="product" data-id="${q.id}">Entfernen</button>
+      ${q.next?`<span class="nextp">⏭ Ab nächster Periode: ${q.next.price!=null?'VK '+fmt(q.next.price):''}${q.next.price!=null&&q.next.cost!=null?' · ':''}${q.next.cost!=null?'EK '+fmt(q.next.cost):''} <button class="small" data-action="cancel-next" data-id="${q.id}">verwerfen</button> <button class="small" data-action="apply-next" data-id="${q.id}">sofort anwenden</button></span>`:''}</div>`;
+  });
+  h+=`</div><div class="addrow"><input id="npName" placeholder="Neues Produkt, z. B. Red Bull" data-enter="add-product"><input id="npPrice" placeholder="Preis €" inputmode="decimal" data-enter="add-product" style="flex:0 1 110px"><input id="npCost" placeholder="EK € (optional)" inputmode="decimal" data-enter="add-product" style="flex:0 1 140px"><button class="primary" data-action="add-product">Hinzufügen</button></div>
+  ${archivedBlock('product',state.products.filter(q=>!q.active))}
+  <p class="hint">Abgeschlossene Perioden behalten immer die Preise, die beim Abschluss galten – auch in der Statistik. Änderst du einen Preis, nachdem in der laufenden Periode schon etwas erfasst wurde, fragt die App, ob er schon jetzt oder erst ab der nächsten Periode gelten soll.</p></div>`;
+  return h;
+}
+function renderPeople(){
+  const P=activePeople();
+  let h=`<div class="card"><h2>Personen</h2><p class="muted">Reihenfolge = Reihenfolge beim Erfassen und auf der gedruckten Strichliste.</p><div class="list" data-list="person">`;
+  P.forEach((p,i)=>{
+    h+=`<div class="item" data-drag="${i}" data-id="${p.id}"><span class="handle" title="Ziehen zum Sortieren">⋮⋮</span><span class="pos">${i+1}.</span>
+      <input class="name" data-field="person:${p.id}:name" value="${esc(p.name)}" aria-label="Name">
+      ${moveBtns('person',p.id,i,P.length)}<button class="small danger" data-action="archive" data-kind="person" data-id="${p.id}">Entfernen</button></div>`;
+  });
+  if(!P.length)h+=`<p class="muted">Noch niemand da.</p>`;
+  h+=`</div><div class="addrow"><input id="npPerson" placeholder="Name eingeben und Enter drücken" data-enter="add-person" enterkeyhint="done"><button class="primary" data-action="add-person">Hinzufügen</button></div>
+  <details><summary>Mehrere auf einmal einfügen (z. B. aus Excel kopiert)</summary><textarea id="bulkPeople" placeholder="Ein Name pro Zeile"></textarea><button data-action="bulk-people" style="margin-top:8px">Alle hinzufügen</button></details>
+  ${archivedBlock('person',state.people.filter(p=>!p.active))}
+  <div class="btns" style="margin-top:16px"><button data-action="print-tally">🖨 Leere Strichliste drucken</button></div></div>`;
+  return h;
+}
+function listOf(kind){return kind==='product'?state.products:state.people}
+function reorder(kind,fromId,toId,after){
+  const arr=listOf(kind);const a=arr.findIndex(x=>x.id===fromId);if(a<0||fromId===toId)return;
+  const [it]=arr.splice(a,1);let b=arr.findIndex(x=>x.id===toId);if(after)b++;arr.splice(b,0,it);save();
+}
+
+/* ---------- Übersicht ---------- */
+function renderStats(){
+  let revenue=0,paidSum=0,openSum=0;const perRows=[],openBy={},counts={};
+  state.periods.forEach(per=>{
+    let rev=0,cost=0,revK=0,open=0;
+    for(const pid in per.entries){
+      const t=personTotal(per,pid);rev+=t;
+      if(per.paid[pid])paidSum+=t;else{open+=t;openBy[pid]=(openBy[pid]||0)+t}
+      for(const q in per.entries[pid]){const n=per.entries[pid][q];counts[q]=(counts[q]||0)+n;const c=costOf(per,q);if(c!=null){cost+=n*c;revK+=n*priceOf(per,q)}}
+    }
+    revenue+=rev;openSum+=open;
+    perRows.push({per,rev,cost,profit:revK?revK-cost:null,open});
+  });
+  const book=state.cashbook.reduce((a,c)=>a+c.amount,0);
+  const cash=r2((state.settings.startBalance||0)+paidSum+book);
+  const totalProfit=perRows.reduce((a,r)=>a+(r.profit||0),0),anyProfit=perRows.some(r=>r.profit!=null);
+  let h=`<div class="kpis">
+    <div class="kpi hl"><div class="l">Kassastand</div><div class="v">${fmt(cash)}</div><div class="l">Start ${fmt(state.settings.startBalance)} + bezahlt ${fmt(paidSum)} ${book<0?'−':'+'} Kassabuch ${fmt(Math.abs(book))}</div></div>
+    <div class="kpi"><div class="l">Noch offen</div><div class="v opn">${fmt(openSum)}</div></div>
+    <div class="kpi"><div class="l">Umsatz gesamt</div><div class="v">${fmt(revenue)}</div></div>
+    <div class="kpi"><div class="l">Gewinn${anyProfit?'*':''}</div><div class="v">${anyProfit?fmt(totalProfit):'–'}</div><div class="l">${anyProfit?'*nur Produkte mit Einkaufspreis':'Einkaufspreise bei Produkten eintragen'}</div></div>
+  </div><div class="two"><div>`;
+  h+=`<div class="card"><h3>Perioden</h3><div style="overflow-x:auto"><table class="simple"><tr><th>Periode</th><th class="num">Umsatz</th><th class="num hide-m">Gewinn*</th><th class="num">Offen</th><th></th></tr>`;
+  perRows.slice().reverse().forEach(r=>{
+    h+=`<tr><td><a href="#" data-action="open-settle" data-id="${r.per.id}">${esc(r.per.label)}</a>${r.per.closed?'':' <span class="muted">(aktuell)</span>'}</td><td class="num">${fmt(r.rev)}</td><td class="num hide-m">${r.profit==null?'–':fmt(r.profit)}</td><td class="num ${r.open?'opn':''}">${r.open?fmt(r.open):'–'}</td><td>${r.per.closed?`<button class="small danger" data-action="delete-period" data-id="${r.per.id}" title="Periode löschen">✕</button>`:''}</td></tr>`;
+  });
+  h+=`</table></div><p class="hint">*Gewinn = Verkauf − Einkaufspreis, nur für Produkte mit EK. Abgeschlossene Perioden rechnen mit den beim Abschluss gültigen Preisen – spätere Preisänderungen verändern sie nicht.</p></div>`;
+  const maxC=Math.max(1,...Object.values(counts));
+  const top=state.products.filter(q=>counts[q.id]).sort((a,b)=>counts[b.id]-counts[a.id]);
+  h+=`<div class="card"><h3>Beliebteste Produkte (gesamt)</h3>${top.length?top.map(q=>`<div class="bar"><span>${esc(q.name)}</span><div class="track"><div class="fill" style="width:${counts[q.id]/maxC*100}%"></div></div><span class="num">${counts[q.id]}×</span></div>`).join(''):'<p class="muted">Noch keine Daten.</p>'}</div>`;
+  h+=`</div><div>`;
+  const opens=state.people.filter(p=>openBy[p.id]>0).sort((a,b)=>openBy[b.id]-openBy[a.id]);
+  h+=`<div class="card"><h3>Wer schuldet noch?</h3>${opens.length?`<table class="simple">${opens.map(p=>`<tr><td>${esc(p.name)}</td><td class="num opn">${fmt(openBy[p.id])}</td></tr>`).join('')}</table>`:'<p class="muted">Alle haben bezahlt 🎉</p>'}</div>`;
+  h+=`<div class="card"><h3>Kassabuch</h3><p class="muted" style="font-size:13px">Einkäufe und Ausgaben (z. B. Weihnachtsfeier) mit Minus eintragen, sonstige Einnahmen mit Plus.</p>
+    <div class="addrow" style="margin-top:6px"><input id="cbDate" type="date" value="${today()}" style="flex:0 1 150px"><input id="cbText" placeholder="z. B. Einkauf Billa" data-enter="add-cash"><input id="cbAmt" placeholder="−35,40" inputmode="text" data-enter="add-cash" style="flex:0 1 100px"><button data-action="add-cash">+</button></div>
+    <table class="simple" style="margin-top:8px">${state.cashbook.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<tr><td class="muted">${dateAT(c.date)}</td><td>${esc(c.text)}</td><td class="num ${c.amount<0?'opn':''}">${fmt(c.amount)}</td><td><button class="small" data-action="del-cash" data-id="${c.id}" title="Löschen">✕</button></td></tr>`).join('')}</table></div>`;
+  h+=`</div></div>`;
+  return h;
+}
+
+/* ---------- Einstellungen ---------- */
+function renderSettings(){
+  const s=state.settings,kp=lsGet(KP_KEY)||'auto';
+  return `<div class="two"><div class="card"><h2 style="margin-bottom:14px">Einstellungen</h2>
+    <div class="field"><label for="sTitle">Name der Kassa</label><input id="sTitle" data-field="title" value="${esc(state.title)}"></div>
+    <div class="field"><label>Abrechnungs-Rhythmus (für den Namensvorschlag neuer Perioden)</label><select data-field="setting:periodType"><option value="month" ${s.periodType==='month'?'selected':''}>Monatlich</option><option value="quarter" ${s.periodType==='quarter'?'selected':''}>Quartalsweise</option></select></div>
+    <div class="field"><label>Zahlungshinweis in der Nachricht (z. B. IBAN, „bar in die Kassa bei Stefan“)</label><textarea data-field="setting:payNote" placeholder="Bitte bis Monatsende überweisen: AT12 3456 …">${esc(s.payNote)}</textarea></div>
+    <div class="field"><label>Schlusszeile</label><input data-field="setting:thanks" value="${esc(s.thanks)}"></div>
+    <div class="field"><label>Anfangsbestand der Kassa (€)</label><input data-field="setting:startBalance" value="${dec(s.startBalance)}" inputmode="decimal" style="max-width:140px"></div>
+    <div class="field"><label>Zifferntastatur mit „Weiter“-Taste beim Erfassen (gilt nur für dieses Gerät)</label><select data-field="local:keypad" style="max-width:320px">
+      <option value="auto" ${kp==='auto'?'selected':''}>Automatisch – auf Handy/Tablet ein</option><option value="on" ${kp==='on'?'selected':''}>Immer ein</option><option value="off" ${kp==='off'?'selected':''}>Aus – normale Tastatur</option></select></div>
+  </div>
+  <div class="card"><h3>Kassen</h3><p class="muted">Mehrere Kassen, z. B. für verschiedene Abteilungen. Wechseln geht oben links über den Namen.</p>
+    ${ws.order.map(id=>{const b=ws.boxes[id];return `<div class="boxrow"><span class="name">${id===activeId?'<b>'+esc(b.title)+'</b> <span class="muted">(offen)</span>':esc(b.title)}</span><span class="muted" style="font-size:13px">${b.people.filter(p=>p.active).length} Personen</span>${id===activeId?'':`<button class="small" data-action="switch-box" data-id="${id}">Öffnen</button>`}${ws.order.length>1?`<button class="small danger" data-action="delete-box" data-id="${id}">Löschen</button>`:''}</div>`}).join('')}
+    <div class="btns" style="margin-top:12px"><button class="primary" data-action="new-box">＋ Neue Kassa anlegen</button></div></div>
+  </div><div>
+  ${syncCard()}
+  <div class="card"><h3>Datensicherung</h3><p class="muted">${sync.status==='off'?'Ohne Synchronisation liegen alle Daten nur in diesem Browser. ':''}Ein Backup enthält alle Kassen – speichere es regelmäßig (z. B. auf ein Netzlaufwerk).</p>
+    <p>Letztes Backup: <b>${s.lastBackup?dateAT(s.lastBackup.slice(0,10)):'noch nie'}</b></p>
+    <div class="btns"><button class="primary" data-action="backup">💾 Backup speichern</button><button data-action="import">Backup laden…</button></div></div>
+  <div class="card"><h3>Drucken</h3><div class="btns"><button data-action="print-tally">🖨 Leere Strichliste drucken</button></div><p class="hint">Gleiche Reihenfolge wie im Programm – so geht das Abtippen am schnellsten.</p></div>
+  <div class="card"><h3>„${esc(state.title)}“ zurücksetzen</h3><p class="muted">Löscht alle Personen, Produkte und Abrechnungen dieser Kassa${sync.status!=='off'?' – auf allen Geräten':''}.</p><button class="danger" data-action="reset">Kassa leeren…</button></div>
+  </div></div>`;
+}
+function syncCard(){
+  const cfg=getCfg(),code=lsGet(CODE_KEY)||'';
+  let h=`<div class="card"><h3>☁️ Synchronisation (Handy ↔ PC)</h3>`;
+  h+=`<p>Status: <b>${esc(syncStatusText())}</b></p>`;
+  if(sync.status==='error'&&sync.error)h+=`<p class="opn" style="font-size:13px">${esc(sync.error)}</p>`;
+  if(!cfg){
+    h+=`<p class="muted">Damit Änderungen in Echtzeit zwischen Handy und PC abgeglichen werden, braucht die App ein (kostenloses) Firebase-Projekt. Anleitung: <b>ANLEITUNG-Firebase.md</b>. Füge hier die <code>firebaseConfig</code> aus der Firebase-Konsole ein – oder trage sie direkt oben in der HTML-Datei ein, dann gilt sie automatisch auf allen Geräten.</p>
+    <textarea id="fbCfg" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  databaseURL: "https://...firebasedatabase.app",&#10;  ...&#10;};'></textarea>
+    <div class="btns" style="margin-top:8px"><button class="primary" data-action="save-fbcfg">Konfiguration speichern</button></div>`;
+  }else{
+    h+=`<div class="field"><label for="syncCode">Kassa-Code – auf allen Geräten gleich, mind. 12 Zeichen. Wer den Code kennt, kann die Daten sehen und ändern.</label>
+      <div style="display:flex;gap:8px"><input id="syncCode" type="password" value="${esc(code)}" placeholder="z. B. Kaffee-Technik-2026-xyz" autocomplete="off" style="flex:1"><button class="small" data-action="toggle-code" title="Code anzeigen">👁</button></div></div>
+    <div class="field"><label for="devName">Name dieses Geräts (für die Online-Anzeige)</label><input id="devName" value="${esc(deviceName())}" style="max-width:240px"></div>
+    <div class="btns">${code?`<button data-action="connect">Code ändern &amp; neu verbinden</button><button class="danger" data-action="disconnect">Sync trennen</button>`:`<button class="primary" data-action="connect">Verbinden</button>`}${FIREBASE_CONFIG?'':'<button class="small" data-action="clear-fbcfg">Firebase-Konfiguration entfernen</button>'}</div>`;
+    if(sync.others.length)h+=`<p class="hint">Gerade auch online: ${sync.others.map(o=>esc(o.name||'Gerät')+(o.box?` (${esc(o.box)})`:'')).join(', ')}</p>`;
+  }
+  return h+`</div>`;
+}
+
+/* ---------- Aktionen ---------- */
+function act(a,el){
+  const d=el.dataset;
+  switch(a){
+    case 'mode':state.settings.entryMode=d.v;save();ui.focus='first';render();break;
+    case 'tabledir':state.settings.tableDir=d.v;save();ui.focus='first';render();break;
+    case 'pick':ui[state.settings.entryMode==='person'?'personIdx':'productIdx']=+d.i;ui.focus='first';render();break;
+    case 'prev':case 'next':{const k=state.settings.entryMode==='person'?'personIdx':'productIdx';ui[k]+=a==='next'?1:-1;ui.focus='first';render();break}
+    case 'undo':undo();break;
+    case 'stop-edit':ui.editPerId=null;undoStack.length=0;render();break;
+    case 'edit-period':ui.editPerId=d.id;undoStack.length=0;ui.tab='erfassen';ui.focus='first';render();break;
+    case 'open-settle':ui.settleId=d.id;ui.tab='abrechnung';render();break;
+    case 'rename-period':{const p=cur();const v=prompt('Name der aktuellen Periode:',p.label);if(v&&v.trim()){p.label=v.trim();save();render()}break}
+    case 'close-period':closePeriod();break;
+    case 'copy-wa':{const per=(ui.settleId&&getPer(ui.settleId))||cur();copyText(waText(per)).then(ok=>toast(ok?'📋 Kopiert! Jetzt in WhatsApp einfügen.':'Kopieren nicht möglich – bitte Text markieren und kopieren.'));break}
+    case 'open-wa':{const per=(ui.settleId&&getPer(ui.settleId))||cur();window.open('https://wa.me/?text='+encodeURIComponent(waText(per)),'_blank');break}
+    case 'share':{const per=(ui.settleId&&getPer(ui.settleId))||cur();navigator.share({text:waText(per)}).catch(()=>{});break}
+    case 'print-settle':printSettle((ui.settleId&&getPer(ui.settleId))||cur());break;
+    case 'csv':{const per=(ui.settleId&&getPer(ui.settleId))||cur();download(`Abrechnung-${safeName(per.label)}.csv`,csvFor(per),'text/csv;charset=utf-8');break}
+    case 'print-tally':if(!activePeople().length){toast('Zuerst Personen anlegen.');break}printTally();break;
+    case 'add-product':{
+      const n=$('#npName').value.trim(),pr=parseMoney($('#npPrice').value),co=parseMoney($('#npCost').value);
+      if(!n){$('#npName').focus();break}
+      if(pr===null){toast('Bitte einen Preis eingeben.');$('#npPrice').focus();break}
+      if(Number.isNaN(pr)||Number.isNaN(co)){toast('Preis bitte als Zahl, z. B. 1,50');break}
+      state.products.push({id:uid(),name:n,price:pr,cost:co,active:true});save();ui.focus='#npName';render();toast(`„${n}“ hinzugefügt`);break}
+    case 'add-person':{
+      const n=$('#npPerson').value.trim();if(!n){$('#npPerson').focus();break}
+      state.people.push({id:uid(),name:n,active:true});save();ui.focus='#npPerson';render();break}
+    case 'bulk-people':{
+      const names=$('#bulkPeople').value.split(/\r?\n/).map(s=>s.split('\t')[0].trim()).filter(Boolean);
+      names.forEach(n=>state.people.push({id:uid(),name:n,active:true}));save();render();toast(`${names.length} Personen hinzugefügt`);break}
+    case 'move':{
+      const list=listOf(d.kind).filter(x=>x.active),i=list.findIndex(x=>x.id===d.id),j=i+(+d.dir);
+      if(j<0||j>=list.length)break;reorder(d.kind,d.id,list[j].id,+d.dir>0);
+      ui.focus=`[data-action=move][data-id="${d.id}"][data-dir="${d.dir}"]`;render();break}
+    case 'archive':{
+      const x=listOf(d.kind).find(y=>y.id===d.id);
+      if(!confirm(`„${x.name}“ entfernen?\n\nAlte Abrechnungen bleiben erhalten. Unter „Archiviert“ kannst du es jederzeit wiederherstellen.`))break;
+      x.active=false;save();render();break}
+    case 'restore':listOf(d.kind).find(y=>y.id===d.id).active=true;save();render();break;
+    case 'delete':{
+      const arr=listOf(d.kind),i=arr.findIndex(y=>y.id===d.id);
+      if(i>=0&&confirm(`„${arr[i].name}“ endgültig löschen?`)){arr.splice(i,1);save();render()}break}
+    case 'add-cash':{
+      const t=$('#cbText').value.trim(),a=parseMoney($('#cbAmt').value.replace('−','-'));
+      if(!t||a===null||Number.isNaN(a)){toast('Bitte Text und Betrag eingeben (Ausgaben mit Minus).');break}
+      state.cashbook.push({id:uid(),date:$('#cbDate').value||today(),text:t,amount:a});save();ui.focus='#cbText';render();break}
+    case 'del-cash':if(confirm('Eintrag löschen?')){state.cashbook=state.cashbook.filter(c=>c.id!==d.id);save();render()}break;
+    case 'delete-period':{
+      const p=getPer(d.id);if(!p||!confirm(`Periode „${p.label}“ mit allen Einträgen endgültig löschen?`))break;
+      state.periods=state.periods.filter(x=>x!==p);if(ui.settleId===p.id)ui.settleId=null;save();render();break}
+    case 'backup':{
+      const now=new Date().toISOString();ws.order.forEach(id=>ws.boxes[id].settings.lastBackup=now);
+      download(`Kaffeekassa-Backup-${today()}.json`,JSON.stringify(ws,null,1),'application/json');
+      save();render();toast('💾 Backup gespeichert (Downloads-Ordner)');break}
+    case 'import':$('#importFile').click();break;
+    case 'reset':
+      if(confirm(`„${state.title}“ wirklich leeren?`)&&confirm('Sicher? Das kann nicht rückgängig gemacht werden (außer mit einem Backup).')){
+        state=ws.boxes[activeId]=migrateBox({title:state.title});undoStack.length=0;Object.assign(ui,{tab:'personen',personIdx:0,productIdx:0,settleId:null,editPerId:null,focus:null});cur();save();render();}
+      break;
+    case 'new-box':createBox();break;
+    case 'switch-box':switchBox(d.id);break;
+    case 'delete-box':{
+      const b=ws.boxes[d.id];if(!b||ws.order.length<2)break;
+      if(!confirm(`Kassa „${b.title}“ mit allen Personen, Produkten und Abrechnungen löschen?`)||!confirm('Wirklich? Das kann nicht rückgängig gemacht werden (außer mit einem Backup).'))break;
+      delete ws.boxes[d.id];ws.order=ws.order.filter(x=>x!==d.id);
+      if(activeId===d.id){activeId=ws.order[0];state=ws.boxes[activeId];lsSet(ACTIVE_KEY,activeId);undoStack.length=0}
+      save();render();toast(`„${b.title}“ gelöscht`);break}
+    case 'cancel-next':{const q=prod(d.id);if(q){delete q.next;save();render()}break}
+    case 'apply-next':{const q=prod(d.id);if(q&&q.next){if(q.next.price!=null)q.price=q.next.price;if(q.next.cost!=null)q.cost=q.next.cost;delete q.next;save();render();toast('Neuer Preis gilt jetzt auch für die laufende Periode')}break}
+    case 'save-fbcfg':{
+      const c=parseFbConfig($('#fbCfg').value);
+      if(!c){toast('Konfiguration nicht erkannt – bitte den ganzen firebaseConfig-Block einfügen.');break}
+      if(!c.databaseURL){toast('In der Konfiguration fehlt „databaseURL“ – zuerst die Realtime Database anlegen (siehe Anleitung).');break}
+      lsSet(CFG_KEY,JSON.stringify(c));render();toast('Gespeichert – jetzt einen Kassa-Code festlegen.');break}
+    case 'clear-fbcfg':if(confirm('Firebase-Konfiguration auf diesem Gerät entfernen?')){lsDel(CFG_KEY);lsDel(CODE_KEY);lsDel(SYNCED_KEY);location.reload()}break;
+    case 'toggle-code':{const i=$('#syncCode');i.type=i.type==='password'?'text':'password';break}
+    case 'connect':{
+      const code=$('#syncCode').value.trim();
+      if(code.length<12){toast('Der Kassa-Code muss mindestens 12 Zeichen haben.');$('#syncCode').focus();break}
+      const dn=$('#devName').value.trim();if(dn)lsSet(DEV_KEY,dn);
+      lsSet(CODE_KEY,code);lsDel(SYNCED_KEY);location.reload();break}
+    case 'disconnect':
+      if(confirm('Synchronisation auf diesem Gerät trennen? Die Daten bleiben lokal erhalten, werden aber nicht mehr abgeglichen.')){lsDel(CODE_KEY);lsDel(SYNCED_KEY);location.reload()}
+      break;
+  }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.closest('#keypad'))return;
+  const tab=e.target.closest('[data-tab]');
+  if(tab){e.preventDefault();ui.tab=tab.dataset.tab;if(ui.tab==='erfassen')ui.focus='first';if(ui.tab==='abrechnung')ui.settleId=null;render();window.scrollTo(0,0);return}
+  const b=e.target.closest('[data-action]');
+  if(b&&!b.disabled){if(b.tagName==='A')e.preventDefault();act(b.dataset.action,b)}
+});
+main.addEventListener('focusin',e=>{
+  const t=e.target;if(!t.matches('input.cnt'))return;
+  if(useKeypad()){kpShow(t);return}
+  setTimeout(()=>{if(document.activeElement===t)t.select()},0);
+});
+main.addEventListener('focusout',e=>{
+  const t=e.target;if(rendering||!t.matches('input.cnt'))return;
+  if(useKeypad()&&t.value!==t.dataset.orig)commit(t);
+  setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input.cnt')))kpHide()},60);
+});
+// Tastatur-Tasten: pointerdown statt click → schneller und das Eingabefeld behält den Fokus
+const kpEl=$('#keypad');
+kpEl.addEventListener('pointerdown',e=>{e.preventDefault();const b=e.target.closest('button[data-k]');if(b)kpPress(b.dataset.k)});
+kpEl.addEventListener('mousedown',e=>e.preventDefault());
+kpEl.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+main.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.matches('input.cnt')){
+    const table=state.settings.entryMode==='table';
+    if(e.key==='Enter'){e.preventDefault();if(commit(t))move(t,e.shiftKey?-1:1)}
+    else if(table&&/^Arrow/.test(e.key)){e.preventDefault();if(commit(t))gridMove(t,e.key)}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(commit(t))move(t,e.key==='ArrowDown'?1:-1)}
+    else if(t.readOnly&&(/^[\d+]$/.test(e.key)||e.key==='Backspace')){e.preventDefault();kpPress(e.key==='Backspace'?'back':e.key)}
+  }else if(t.dataset.enter&&e.key==='Enter'){e.preventDefault();act(t.dataset.enter,t)}
+  else if(t.dataset.field&&t.tagName==='INPUT'&&e.key==='Enter'){t.blur()}
+});
+main.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.matches('input.cnt')){commit(t);return}
+  if(t.id==='perSel'){ui.settleId=t.value;render();return}
+  if(t.dataset.paid){
+    const per=(ui.settleId&&getPer(ui.settleId))||cur(),pid=t.dataset.paid;
+    per.paid[pid]=t.checked;
+    if(t.checked&&state.settings.includeOld){const idx=state.periods.indexOf(per);state.periods.slice(0,idx).forEach(p=>{if(p.entries[pid])p.paid[pid]=true})}
+    save();render();return;
+  }
+  if(t.dataset.setting){state.settings[t.dataset.setting]=t.checked;save();render();return}
+  if(t.dataset.field){
+    const [kind,id,field]=t.dataset.field.split(':');
+    if(kind==='title'){state.title=t.value.trim()||'Kaffeekassa';save();render();return}
+    if(kind==='local'){lsSet(KP_KEY,t.value);render();toast('Gespeichert');return}
+    if(kind==='setting'){
+      if(id==='startBalance'){const v=parseMoney(t.value);if(Number.isNaN(v)){toast('Bitte eine Zahl eingeben');return}state.settings.startBalance=v||0}
+      else state.settings[id]=t.value;
+      save();toast('Gespeichert');return;
+    }
+    const x=(kind==='product'?state.products:state.people).find(y=>y.id===id);if(!x)return;
+    if(field==='name'){const v=t.value.trim();if(v)x.name=v;else t.value=x.name;save();return}
+    changePrice(t,x,field);
+  }
+});
+document.getElementById('boxSel').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v==='__new'){e.target.value=activeId;createBox()}else switchBox(v);
+});
+// Preisänderung: wurde das Produkt in der laufenden Periode schon erfasst, fragen ab wann der Preis gilt
+async function changePrice(t,x,field){
+  const v=parseMoney(t.value),old=x[field]==null?null:x[field];
+  if(Number.isNaN(v)||(field==='price'&&v===null)){toast('Bitte einen gültigen Preis eingeben, z. B. 1,50');t.value=dec(old);return}
+  t.value=dec(v);
+  if(v===old)return;
+  const per=cur(),n=productCount(per,x.id);
+  const updMargin=()=>{const m=main.querySelector(`[data-margin="${x.id}"]`);if(m)m.textContent=margin(x)};
+  if(!n||v===null){
+    x[field]=v;if(x.next){delete x.next[field];if(x.next.price==null&&x.next.cost==null)delete x.next}
+    save();updMargin();return;
+  }
+  const label=field==='price'?'Verkaufspreis':'Einkaufspreis';
+  const when=await choose(`Neuer ${label} für „${x.name}“`,
+    `${old==null?'–':fmt(old)} → ${fmt(v)}. In der laufenden Periode „${per.label}“ wurde „${x.name}“ schon ${n}× erfasst. Ab wann soll der neue Preis gelten?`,
+    [{label:`Erst ab der nächsten Periode (empfohlen) – „${per.label}“ bleibt beim alten Preis`,value:'next',primary:true},
+     {label:`Schon für „${per.label}“`,value:'now'},
+     {label:'Abbrechen',value:null}]);
+  const y=prod(x.id);if(!y)return;
+  if(when==='now'){y[field]=v;if(y.next){delete y.next[field];if(y.next.price==null&&y.next.cost==null)delete y.next}}
+  else if(when==='next'){y.next=Object.assign({},y.next,{[field]:v})}
+  save();render();
+  if(when==='next')toast(`Vorgemerkt: ${label} ${fmt(v)} gilt ab der nächsten Periode`);
+}
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(d&&d.boxes){
+        if(!confirm(`Backup „${f.name}“ laden?\nAlle Kassen${sync.status!=='off'?' (auf allen verbundenen Geräten)':''} werden durch das Backup ersetzt.`))return;
+        ws=migrateWs(d);activeId=ws.boxes[activeId]?activeId:ws.order[0];state=ws.boxes[activeId];
+      }else if(d&&Array.isArray(d.products)&&Array.isArray(d.people)&&Array.isArray(d.periods)){
+        if(!confirm(`Backup „${f.name}“ (eine Kassa) laden?\nDie Kassa „${state.title}“ wird durch das Backup ersetzt.`))return;
+        state=ws.boxes[activeId]=migrateBox(d);
+      }else throw new Error('format');
+      lsSet(ACTIVE_KEY,activeId);undoStack.length=0;ui.settleId=null;ui.editPerId=null;cur();save();render();toast('Backup geladen ✔');
+    }catch(err){toast('Das ist keine gültige Backup-Datei.')}
+    e.target.value='';
+  };
+  rd.readAsText(f);
+});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+    const t=e.target;
+    if(t.matches&&t.matches('input,textarea,select')&&!t.matches('input.cnt'))return;
+    if(t.matches&&t.matches('input.cnt')&&t.value!==String(getCount(workPer(),t.dataset.p,t.dataset.q)||''))return;
+    if(!undoStack.length)return;
+    e.preventDefault();undo();
+  }
+});
+// Drag & Drop zum Sortieren
+let drag=null;
+document.addEventListener('mousedown',e=>{const h=e.target.closest&&e.target.closest('.handle');if(h)h.closest('[data-drag]').draggable=true});
+document.addEventListener('mouseup',()=>{main.querySelectorAll('[draggable=true]').forEach(x=>{if(!drag)x.draggable=false})});
+main.addEventListener('dragstart',e=>{
+  const it=e.target.closest('[data-drag]');if(!it)return;
+  drag={kind:it.parentElement.dataset.list,id:it.dataset.id,i:+it.dataset.drag};it.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',it.dataset.id);
+});
+main.addEventListener('dragover',e=>{
+  const it=e.target.closest('[data-drag]');if(!drag||!it||it.parentElement.dataset.list!==drag.kind)return;
+  e.preventDefault();main.querySelectorAll('.over,.over-after').forEach(x=>x.classList.remove('over','over-after'));
+  if(+it.dataset.drag!==drag.i)it.classList.add(+it.dataset.drag>drag.i?'over-after':'over');
+});
+main.addEventListener('drop',e=>{
+  const it=e.target.closest('[data-drag]');if(!drag||!it)return;e.preventDefault();
+  const to=+it.dataset.drag;if(to!==drag.i)reorder(drag.kind,drag.id,it.dataset.id,to>drag.i);
+  drag=null;render();
+});
+main.addEventListener('dragend',()=>{drag=null;main.querySelectorAll('[data-drag]').forEach(x=>{x.draggable=false;x.classList.remove('dragging','over','over-after')})});
+
+/* ---------- Dialog ---------- */
+function choose(title,text,opts){
+  return new Promise(res=>{
+    const m=$('#modal');
+    m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns">${opts.map((o,i)=>`<button data-i="${i}" class="${o.primary?'primary':''}">${esc(o.label)}</button>`).join('')}</div></div>`;
+    m.hidden=false;
+    const done=v=>{m.hidden=true;m.innerHTML='';document.removeEventListener('keydown',onKey,true);res(v)};
+    const onKey=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};
+    document.addEventListener('keydown',onKey,true);
+    m.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){e.stopPropagation();done(opts[+b.dataset.i].value)}else if(e.target===m)done(null)};
+    const f=m.querySelector('button.primary')||m.querySelector('button');if(f)f.focus();
+  });
+}
+
+/* ---------- Synchronisation (Firebase Realtime Database) ----------
+   Daten liegen unter kassen/<SHA-256 des Kassa-Codes>/data, Online-Anzeige unter …/presence.
+   Geändert werden nur die tatsächlich geänderten Felder (feingranular), dadurch
+   überschreiben sich zwei Geräte nicht gegenseitig, wenn sie Verschiedenes ändern. */
+const sync={status:'off',connected:false,others:[],error:'',fb:null,dataRef:null,presRef:null,base:null,timer:null,ready:false};
+function getCfg(){return FIREBASE_CONFIG||lsJSON(CFG_KEY)}
+function parseFbConfig(s){
+  try{
+    const m=String(s).match(/\{[\s\S]*\}/);if(!m)return null;
+    let j=m[0].replace(/\/\/.*$/gm,'').replace(/'/g,'"').replace(/([{,]\s*)([A-Za-z_][\w]*)\s*:/g,'$1"$2":').replace(/,\s*}/g,'}');
+    const c=JSON.parse(j);return c&&c.apiKey?c:null;
+  }catch(e){return null}
+}
+function deviceId(){let id=lsGet(DEVID_KEY);if(!id){id=uid();lsSet(DEVID_KEY,id)}return id}
+function deviceName(){
+  const n=lsGet(DEV_KEY);if(n)return n;const u=navigator.userAgent;
+  if(/iPhone/.test(u))return 'iPhone';if(/iPad/.test(u))return 'iPad';if(/Android/.test(u))return 'Handy';
+  if(/Macintosh/.test(u))return navigator.maxTouchPoints>1?'iPad':'Mac';if(/Windows/.test(u))return 'PC';return 'Gerät';
+}
+function syncStatusText(){
+  if(sync.status==='off')return getCfg()?'nicht verbunden (Kassa-Code fehlt)':'nur lokal – keine Synchronisation eingerichtet';
+  if(sync.status==='connecting')return 'verbinde …';
+  if(sync.status==='error')return 'Fehler bei der Verbindung';
+  if(!sync.connected)return 'offline – Änderungen werden nachgeholt, sobald wieder Internet da ist';
+  return sync.others.length?`verbunden · ${sync.others.length+1} Geräte online`:'verbunden · in Echtzeit synchron';
+}
+function renderBadge(){
+  const b=$('#syncBadge');if(!b)return;
+  let cls='badge',txt;
+  if(sync.status==='off'){txt='○ Nur lokal'}
+  else if(sync.status==='connecting'){txt='… verbinde'}
+  else if(sync.status==='error'){cls+=' bad';txt='⚠️ Sync-Fehler'}
+  else if(!sync.connected){cls+=' bad';txt='● Offline'}
+  else if(sync.others.length){cls+=' multi';txt=`👥 ${sync.others.length+1} online`}
+  else{cls+=' ok';txt='● Synchron'}
+  b.className=cls;b.textContent=txt;
+  b.title=sync.others.length?'Gerade auch online: '+sync.others.map(o=>(o.name||'Gerät')+(o.box?` – ${o.box}`:'')).join(', '):syncStatusText();
+}
+async function sha256(s){
+  if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+Math.abs(h).toString(16)+s.replace(/[^A-Za-z0-9]/g,'');
+}
+// So wie Firebase speichert: null/undefined und leere Objekte fallen weg
+function norm(v){
+  if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))return undefined;
+  if(Array.isArray(v)){const a=v.map(norm).filter(x=>x!==undefined);return a.length?a:undefined}
+  if(typeof v==='object'){const o={};for(const k in v){const n=norm(v[k]);if(n!==undefined)o[k]=n}return Object.keys(o).length?o:undefined}
+  return v;
+}
+const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function diff(a,b,p,out){
+  const ao=a&&typeof a==='object',bo=b&&typeof b==='object';
+  if(ao&&bo&&Array.isArray(a)===Array.isArray(b)){
+    new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>diff(a[k],b[k],p?p+'/'+k:k,out));
+    return out;
+  }
+  if(JSON.stringify(a)!==JSON.stringify(b))out[p]=b===undefined?null:b;
+  return out;
+}
+function applyPaths(obj,paths){
+  for(const p in paths){
+    const ks=p.split('/');let o=obj;
+    for(let i=0;i<ks.length-1;i++){if(!o[ks[i]]||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]]}
+    const last=ks[ks.length-1];
+    if(paths[p]===null){if(Array.isArray(o))o[last]=undefined;else delete o[last]}else o[last]=clone(paths[p]);
+  }
+  return obj;
+}
+function schedulePush(){
+  if(!sync.ready)return;
+  clearTimeout(sync.timer);sync.timer=setTimeout(pushNow,300);
+}
+function pushNow(){
+  if(!sync.ready)return;
+  clearTimeout(sync.timer);
+  const cur=norm(ws)||{},paths=diff(sync.base||{},cur,'',{});
+  if(!Object.keys(paths).length)return;
+  sync.base=clone(cur);
+  const snap=JSON.stringify(cur);
+  sync.fb.update(sync.dataRef,paths).then(()=>lsSet(SYNCED_KEY,snap)).catch(err=>{sync.status='error';sync.error=err.message;renderBadge()});
+}
+function setPresence(){
+  if(!sync.presRef||!sync.connected)return;
+  const f=sync.fb;
+  f.onDisconnect(sync.presRef).remove();
+  f.set(sync.presRef,{name:deviceName(),box:state.title,ts:f.serverTimestamp()}).catch(()=>{});
+}
+// lokale (noch nicht hochgeladene) Änderungen auf neue Cloud-Daten anwenden
+function mergeRemote(remote){
+  const before=JSON.stringify(norm(ws));
+  const pending=diff(sync.base||{},norm(ws)||{},'',{});
+  const base=norm(remote)||{};
+  sync.base=clone(base);
+  ws=migrateWs(applyPaths(clone(base),pending));
+  if(!ws.boxes[activeId]){activeId=ws.order[0];lsSet(ACTIVE_KEY,activeId)}
+  state=ws.boxes[activeId];
+  lsSet(WS_KEY,JSON.stringify(ws));lsSet(SYNCED_KEY,JSON.stringify(base));
+  if(Object.keys(pending).length)pushNow();
+  return before!==JSON.stringify(norm(ws));
+}
+function wsIsEmpty(w){return Object.values(w.boxes).every(b=>!b.people.length&&!b.periods.some(p=>Object.keys(p.entries).length))}
+async function onFirstData(remote){
+  const savedBase=lsJSON(SYNCED_KEY);
+  if(remote==null){
+    sync.base={};sync.ready=true;pushNow();
+    toast('☁️ Verbunden – deine Daten sind jetzt in der Cloud.');
+  }else if(savedBase){
+    sync.base=savedBase;sync.ready=true;mergeRemote(remote);
+  }else if(!wsIsEmpty(ws)){
+    const c=await choose('In der Cloud sind schon Daten','Unter diesem Kassa-Code sind bereits Kassen gespeichert. Auf diesem Gerät gibt es aber auch Daten. Welche sollen gelten?',
+      [{label:'Cloud-Daten verwenden (empfohlen)',value:'cloud',primary:true},{label:'Daten von diesem Gerät hochladen – überschreibt die Cloud',value:'local'}]);
+    if(c==='local'){
+      sync.base={};sync.ready=true;
+      sync.fb.set(sync.dataRef,norm(ws)||{}).then(()=>{sync.base=norm(ws)||{};lsSet(SYNCED_KEY,JSON.stringify(sync.base))});
+    }else{sync.base={};sync.ready=true;ws={boxes:{},order:[]};mergeRemote(remote)}
+  }else{sync.base={};sync.ready=true;ws={boxes:{},order:[]};mergeRemote(remote)}
+  setPresence();safeRender();
+}
+async function startSync(){
+  const cfg=getCfg(),code=lsGet(CODE_KEY);
+  if(!cfg||!code){sync.status='off';renderBadge();return}
+  sync.status='connecting';renderBadge();
+  try{
+    const loader=window.__kkFbLoader||(()=>Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database.js`)]));
+    const [A,D]=await loader();
+    const app=A.getApps().length?A.getApp():A.initializeApp(cfg);
+    const db=D.getDatabase(app);
+    sync.fb=D;
+    const root='kassen/k'+await sha256(code);
+    sync.dataRef=D.ref(db,root+'/data');
+    sync.presRef=D.ref(db,root+'/presence/'+deviceId());
+    sync.status='on';
+    D.onValue(D.ref(db,'.info/connected'),s=>{sync.connected=!!s.val();if(sync.connected)setPresence();renderBadge();if(ui.tab==='einstellungen')safeRender()});
+    D.onValue(D.ref(db,root+'/presence'),s=>{
+      const v=s.val()||{},now=Date.now();
+      sync.others=Object.entries(v).filter(([k,x])=>k!==deviceId()&&x&&(!x.ts||now-x.ts<10*60e3)).map(([,x])=>x);
+      renderBadge();
+    });
+    let first=true;
+    D.onValue(sync.dataRef,s=>{
+      const remote=s.val();
+      if(first){first=false;onFirstData(remote);return}
+      if(!sync.ready)return;
+      if(mergeRemote(remote))safeRender();
+    },err=>{sync.status='error';sync.error=(err&&err.message||String(err))+' – stimmen die Datenbank-Regeln?';renderBadge();if(ui.tab==='einstellungen')safeRender()});
+    setInterval(()=>{if(sync.connected)setPresence()},4*60e3);
+  }catch(e){sync.status='error';sync.error=e.message||String(e);renderBadge();if(ui.tab==='einstellungen')safeRender()}
+}
+// Neu zeichnen nach Änderungen von anderen Geräten, ohne die laufende Eingabe zu stören
+let pendingRender=false;
+function safeRender(){
+  const a=document.activeElement;
+  if(!$('#modal').hidden){pendingRender=true;return}
+  if(a&&main.contains(a)&&a.matches('textarea,select,input:not(.cnt)')){pendingRender=true;return}
+  let keep=null;
+  if(a&&a.matches&&a.matches('input.cnt'))keep={sel:`input.cnt[data-p="${a.dataset.p}"][data-q="${a.dataset.q}"]`,val:a.value,dirty:a.value!==(a.dataset.orig??a.value),fresh:kpFresh};
+  render();
+  if(keep){const el=main.querySelector(keep.sel);if(el){const stored=el.value;if(keep.dirty)el.value=keep.val;el.focus({preventScroll:true});el.dataset.orig=stored;kpFresh=keep.fresh;if(!keep.dirty&&!el.readOnly)el.select()}}
+}
+main.addEventListener('focusout',()=>{if(pendingRender)setTimeout(()=>{if(!pendingRender)return;const a=document.activeElement;if(a&&main.contains(a)&&a.matches('textarea,select,input:not(.cnt)'))return;pendingRender=false;safeRender()},50)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sync.connected)setPresence()});
+window.__kk={startSync,get ws(){return ws},sync};
+
+cur();
+if(!activePeople().length)ui.tab='personen';
+else ui.focus='first';
+render();
+startSync();
+})();
+</script>
+</body>
+</html>
